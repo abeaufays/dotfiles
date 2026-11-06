@@ -5,6 +5,11 @@ return {
     lazy = false,
     config = function()
         require('oil').setup {
+            view_options = {
+                is_hidden_file = function(name)
+                    return name:sub(1, 1) == '.' or name == '__pycache__'
+                end,
+            },
             use_default_keymaps = false, -- To remove some default keybinds colliding with tmux-navigator
             keymaps = {
                 ['g?'] = { 'actions.show_help', mode = 'n' },
