@@ -3,6 +3,17 @@ return {
         'nvim-mini/mini.nvim',
         version = false,
         config = function()
+            require('mini.diff').setup {
+                view = { style = 'sign' },
+                mappings = {
+                    apply = '',
+                    reset = '',
+                    goto_first = '',
+                    goto_prev = '',
+                    goto_next = '',
+                    goto_last = '',
+                },
+            }
             require('mini.move').setup {
                 mappings = {
                     -- Remapping to arrow keys as my tiling window manager is already mapped to <M-hjkl>
