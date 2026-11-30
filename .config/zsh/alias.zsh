@@ -18,3 +18,9 @@ mkpydir() {
         touch "$current"/__init__.py
     done
 }
+
+update-nix-packages() {
+    cd ~/.config/nix &&
+        nix flake update &&
+        nix profile upgrade nix
+}
