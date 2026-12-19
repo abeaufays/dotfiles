@@ -6,8 +6,17 @@
 [core]
     excludesFile = ~/.config/git/ignore
     editor = nvim
+    pager = delta
 [branch]
     sort = -committerdate
+[interactive]
+    diffFilter = delta --color-only
+
+[delta]
+    navigate = true  # use n and N to move between diff sections
+    dark = true      # or light = true, or omit for auto-detection
+[merge]
+    conflictStyle = zdiff3
 [diff]
     algorithm = histogram
     colorMoved = plain
