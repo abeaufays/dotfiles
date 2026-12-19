@@ -27,4 +27,6 @@ with pkgs;
     ruff
     # ty ? 
 
+    # Rust
+    rustup
 ]
