@@ -10,6 +10,14 @@ alias pr-open="gh pr view -w || gh pr create -w"
 alias select-project="ls ~/projects | fzf "
 alias to-project='cd ~/projects/$(select-project)'
 
+alias review-branch='tuicr -r $(git get-reference-commit)..@'
+
+review-pr() {
+    gh pr checkout $1
+    tuicr pr $1
+}
+
+
 mkpydir() {
     mkdir -p "$1"
     current=""
