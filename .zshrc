@@ -1,3 +1,9 @@
+if [ -f /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh ]; then
+    source /nix/var/nix/profiles/default/etc/profile.d/nix-daemon.sh
+elif [ -f "$HOME/.nix-profile/etc/profile.d/nix.sh" ]; then
+    source "$HOME/.nix-profile/etc/profile.d/nix.sh"
+fi
+
 eval "$(starship init zsh)"
 source ~/.config/zsh/alias.zsh
 export PATH="~/.config/scripts:$PATH"
