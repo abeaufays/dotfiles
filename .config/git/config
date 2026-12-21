@@ -152,7 +152,7 @@
     # ReBase Interactive
     rbi = rebase -i
     # ReBase Main: Update main then rebase on it
-    rbm = "!git update-main; git rebase $(git get-main-branch)"
+    rbm = "!git update-main && git rebase $(git get-main-branch)"
     # ReBase All: Rebase interactive on all that is new to current branch
     rba = "!git rebase -i --autosquash `git get-reference-commit`"
     # ReBase Continue
@@ -166,7 +166,7 @@
     delete-branches = "!git branch -d $(git select-branch -m)"
 
     # New BRanch: Update main then create new branch from it
-    nbr = "!f() { git update-main; git switch -c $1 $(git get-main-branch); }; f"
+    nbr = "!f() { git update-main && git switch -c $1 $(git get-main-branch); }; f"
     # Fetch BRanch: create locally a branch that already exists on remote
     fbr = "!f(){ git fetch origin $1; git switch $1; }; f" 
 
