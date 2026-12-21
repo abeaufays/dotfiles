@@ -54,7 +54,9 @@
         fi'"
 
     # Update the main-branch on origin 
-    update-main = "!f() { \
+    # Internal version exists so that some repo can add their custom hooks to update-main
+    # Usage: update-main = internal-update-main && repo-hooks.sh
+    internal-update-main = "!f() { \
         main=$(git get-main-branch); \
         if [ \"$(git branch --show-current)\" = \"$main\" ]; then \
             git pull origin $main; \
@@ -62,6 +64,7 @@
             git fetch origin $main:$main; \
         fi; \
     }; f"
+    update-main = internal-update-main
 
     # Check if input branch is merged, inefficient command in terms of time 
     is-merged = "!f() { \
