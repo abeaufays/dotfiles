@@ -24,7 +24,7 @@ vim.keymap.set('n', "'", function()
     for _, item in ipairs(vim.fn.getmarklist()) do
         if item.mark == mark then
             if item.pos[1] == current_buf then
-                vim.notify('Already in file marked ' .. char, vim.log.levels.INFO)
+                vim.cmd('normal! `' .. char)
             else
                 vim.cmd.edit(vim.fn.fnameescape(item.file))
             end
