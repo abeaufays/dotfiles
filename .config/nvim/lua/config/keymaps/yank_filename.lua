@@ -50,4 +50,4 @@ vim.keymap.set('n', '<leader>yi',
         vim.fn.setreg('+', module_path)
 
         vim.notify('Copy-yanked ' .. module_path, vim.log.levels.INFO)
-    end, { desc = 'python [I]mport' })
+    end, { desc = 'Python dotted module path' })
