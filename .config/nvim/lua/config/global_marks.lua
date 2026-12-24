@@ -15,8 +15,11 @@ vim.keymap.set('n', '`', function()
 end, { desc = 'Jump to global mark' })
 vim.keymap.set('n', "'", function()
     local char = vim.fn.getcharstr()
-    char = char:upper()
+    if not char:match '^%a$' then
+        return vim.cmd.normal { "'" .. char, bang = true }
+    end
 
+    char = char:upper()
     local mark = "'" .. char
     local current_buf = vim.api.nvim_get_current_buf()
     for _, item in ipairs(vim.fn.getmarklist()) do
