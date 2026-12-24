@@ -20,10 +20,10 @@ vim.keymap.set('n', "'", function()
     end
 
     local mark = "'" .. char
-    local current_file = vim.api.nvim_buf_get_name(0)
+    local current_buf = vim.api.nvim_get_current_buf()
     for _, item in ipairs(vim.fn.getmarklist()) do
         if item.mark == mark then
-            if item.file == current_file then
+            if item.pos[1] == current_buf then
                 vim.notify('Already in file marked ' .. char, vim.log.levels.INFO)
             else
                 vim.cmd.edit(vim.fn.fnameescape(item.file))
