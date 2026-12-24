@@ -8,7 +8,8 @@ local function get_dotted_path()
     local item = { file = vim.fn.expand '%:p' }
     local rel_path = vim.fn.fnamemodify(item.file, ':.')
     if not rel_path:match '%.py$' then
-        return ''
+        vim.notify('Not a Python file', vim.log.levels.WARN)
+        return
     end
 
     -- Strip leading "src/" if present
@@ -21,6 +22,7 @@ end
 vim.keymap.set('n', '<leader>yI',
     function()
         local module_path = get_dotted_path()
+        if not module_path then return end
         local last_dot = module_path:match '.*()%.'
         local import
         if not last_dot then
@@ -41,6 +43,7 @@ vim.keymap.set('n', '<leader>yI',
 vim.keymap.set('n', '<leader>yi',
     function()
         local module_path = get_dotted_path()
+        if not module_path then return end
         vim.fn.setreg('"', module_path)
 
         -- Yank to system clipboard
