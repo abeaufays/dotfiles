@@ -81,7 +81,23 @@ return {
 
         local function show_bookmarks()
             if reload_agent_notes() then
-                haunt_picker.show()
+                haunt_picker.show {
+                    title = 'Agent Notes',
+                    layout = { preset = 'vertical', layout = { width = 0.9 } },
+                    matcher = { sort_empty = true },
+                    sort = { fields = { 'title_key', 'idx' } },
+                    transform = function(item)
+                        item.title = (item.note or ''):gsub('\\n', '\n'):match '^[^\n]*'
+                        item.title_key = vim.fn.tolower(item.title)
+                    end,
+                    format = function(item)
+                        local lines = require('haunt.picker.utils').line_label(item.line, item.end_line)
+                        return {
+                            { item.title },
+                            { '  ' .. item.filename .. ':' .. lines, 'SnacksPickerComment' },
+                        }
+                    end,
+                }
             end
         end
 
