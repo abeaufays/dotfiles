@@ -58,14 +58,5 @@ return {
         map('n', '<leader>fh', function()
             haunt_picker.show()
         end, { desc = 'bookmarks from [H]aunt' })
-
-        -- quickfix
-        map('n', prefix .. 'q', function()
-            haunt.to_quickfix()
-        end, { desc = 'Send bookmarks to [Q]uickFix List (from buffer)' })
-
-        map('n', prefix .. 'Q', function()
-            haunt.to_quickfix { current_buffer = true }
-        end, { desc = 'Send bookmarks to [Q]uickFix List (all)' })
     end,
 }
