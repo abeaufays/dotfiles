@@ -55,8 +55,22 @@ return {
         end, { desc = '[N]ext bookmark' })
 
         -- picker
-        map('n', '<leader>fh', function()
-            haunt_picker.show()
-        end, { desc = 'bookmarks from [H]aunt' })
+        local function reload_agent_notes()
+            -- Merge local position changes before reload discards the extmarks.
+            if not haunt.save() then
+                return false
+            end
+            haunt.reload()
+            return true
+        end
+
+        local function show_bookmarks()
+            if reload_agent_notes() then
+                haunt_picker.show()
+            end
+        end
+
+        map('n', '<leader>fh', show_bookmarks, { desc = 'bookmarks from [H]aunt' })
+        map('n', prefix .. 'f', show_bookmarks, { desc = '[F]ind bookmarks' })
     end,
 }
