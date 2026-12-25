@@ -87,5 +87,24 @@ return {
 
         map('n', '<leader>fh', show_bookmarks, { desc = 'bookmarks from [H]aunt' })
         map('n', prefix .. 'f', show_bookmarks, { desc = '[F]ind bookmarks' })
+
+        -- agent notes
+        local function add_agent_note(cmd)
+            local path, lines, note = cmd.args:match '^(.-):([%d-]+)%s+(%S.*)$'
+            assert(lines, 'Usage: AgentNote path:line[-end] note')
+            local first, last = lines:match '^(%d+)%-(%d+)$'
+            first, last = tonumber(first or lines), tonumber(last or lines)
+            assert(first and first > 0 and first <= last, 'Invalid line range')
+            path = vim.fs.normalize(path)
+            assert(vim.fn.filereadable(path) == 1, 'Cannot read ' .. path)
+            local buf = vim.fn.bufadd(path)
+            vim.fn.bufload(buf)
+            assert(last <= vim.api.nvim_buf_line_count(buf), 'Line past end of file')
+            vim.api.nvim_buf_call(buf, function()
+                assert(haunt.annotate(note, { line1 = first, line2 = last }), 'Could not add agent note')
+            end)
+        end
+
+        vim.api.nvim_create_user_command('AgentNote', add_agent_note, { nargs = '+' })
     end,
 }
