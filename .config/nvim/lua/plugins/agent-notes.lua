@@ -8,7 +8,7 @@ return {
         virt_text_hl = 'HauntAnnotation', -- links to DiagnosticVirtualTextHint
         annotation_prefix = ' 󰆉 ',
         line_hl = nil,
-        virt_text_pos = 'eol',
+        virt_text_pos = 'above',
         data_dir = nil,
         per_branch_bookmarks = false,
         picker = 'snacks', -- "auto", "snacks", "telescope", or "fzf"
