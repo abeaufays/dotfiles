@@ -45,6 +45,22 @@ return {
             haunt.clear_all()
         end, { desc = '[D]elete all bookmarks' })
 
+        local function current_note()
+            return require('haunt.store').get_innermost_bookmark(vim.fn.expand '%:p', vim.fn.line '.')
+        end
+
+        local function set_title(item)
+            item.title = (item.note or ''):gsub('\\n', '\n'):match '^[^\n]*'
+            item.title_key = vim.fn.tolower(item.title)
+        end
+
+        local function by_title(a, b)
+            if a.title_key == b.title_key then
+                return a.idx < b.idx
+            end
+            return a.title_key < b.title_key
+        end
+
         -- move
         map('n', prefix .. 'p', function()
             haunt.prev()
@@ -56,7 +72,7 @@ return {
 
         -- yank note
         local function yank_bookmark()
-            local mark = require('haunt.store').get_innermost_bookmark(vim.fn.expand '%:p', vim.fn.line '.')
+            local mark = current_note()
             if not mark then
                 return vim.notify('No bookmark under cursor', vim.log.levels.WARN)
             end
@@ -85,11 +101,8 @@ return {
                     title = 'Agent Notes',
                     layout = { preset = 'vertical', layout = { width = 0.9 } },
                     matcher = { sort_empty = true },
-                    sort = { fields = { 'title_key', 'idx' } },
-                    transform = function(item)
-                        item.title = (item.note or ''):gsub('\\n', '\n'):match '^[^\n]*'
-                        item.title_key = vim.fn.tolower(item.title)
-                    end,
+                    sort = by_title,
+                    transform = set_title,
                     format = function(item, picker)
                         local align = Snacks.picker.util.align
                         local width = vim.api.nvim_win_get_width(picker.list.win.win)
