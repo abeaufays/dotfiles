@@ -90,11 +90,13 @@ return {
         end
 
         local function start_move(forward)
+            -- Only explicit jumps re-anchor at the cursor. Repeats follow the last jump.
             local note = current_note()
             if note then
                 last_id = note.id
             end
-            move_note { forward = forward }
+            local repeat_move = require 'nvim-treesitter-textobjects.repeatable_move'
+            repeat_move.make_repeatable_move(move_note) { forward = forward }
         end
 
         map('n', ']n', function()
