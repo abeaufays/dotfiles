@@ -105,6 +105,31 @@ return {
             end)
         end
 
+        local function list_agent_notes()
+            local notes = {}
+            for _, mark in ipairs(haunt.get_bookmarks()) do
+                table.insert(notes, {
+                    id = mark.id,
+                    file = vim.fn.fnamemodify(mark.file, ':.'),
+                    line = mark.line,
+                    end_line = mark.end_line,
+                    note = mark.note,
+                })
+            end
+            local json = vim.json.encode(notes)
+            if #vim.api.nvim_list_uis() == 0 then
+                io.write(json, '\n')
+            else
+                print(json)
+            end
+        end
+
+        local function delete_agent_note(cmd)
+            assert(haunt.delete_by_id(cmd.args), 'Could not delete agent note ' .. cmd.args)
+        end
+
         vim.api.nvim_create_user_command('AgentNote', add_agent_note, { nargs = '+' })
+        vim.api.nvim_create_user_command('AgentNoteList', list_agent_notes, {})
+        vim.api.nvim_create_user_command('AgentNoteDelete', delete_agent_note, { nargs = 1 })
     end,
 }

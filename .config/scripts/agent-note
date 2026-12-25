@@ -3,11 +3,13 @@ set -eu
 
 cmd=''
 case ${1-} in
+    list)   (( $# == 1 )) && cmd=AgentNoteList ;;
+    delete) (( $# == 2 )) && cmd="AgentNoteDelete $2" ;;
     *)      (( $# == 2 )) && cmd="AgentNote $1 $2" ;;
 esac
 
 if [[ -z $cmd ]]; then
-    print -u2 'Usage: agent-note path:line[-end] "note"'
+    print -u2 'Usage: agent-note list | delete <id> | path:line[-end] "note"'
     exit 1
 fi
 
