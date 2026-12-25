@@ -54,6 +54,21 @@ return {
             haunt.next()
         end, { desc = '[N]ext bookmark' })
 
+        -- yank note
+        local function yank_bookmark()
+            local mark = require('haunt.store').get_innermost_bookmark(vim.fn.expand '%:p', vim.fn.line '.')
+            if not mark then
+                return vim.notify('No bookmark under cursor', vim.log.levels.WARN)
+            end
+            local ref = ('%s:%d'):format(vim.fn.expand '%:.', mark.line)
+            if mark.end_line then
+                ref = ref .. '-' .. mark.end_line
+            end
+            vim.fn.setreg('+', mark.note and ref .. ' ' .. mark.note or ref)
+        end
+
+        map('n', prefix .. 'y', yank_bookmark, { desc = '[Y]ank bookmark reference' })
+
         -- picker
         local function reload_agent_notes()
             -- Merge local position changes before reload discards the extmarks.
