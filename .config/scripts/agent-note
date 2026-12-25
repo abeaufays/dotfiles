@@ -1,15 +1,38 @@
 #!/usr/bin/env zsh
 set -eu
 
+reload_notes() {
+    [[ -n ${REX_BLOCK-} ]] || return 0
+    local window block pid socket project=${PWD:A}
+    window=$(rex whoami --json 2>/dev/null | jq -er .window_id) || return 0
+    for block in $(rex block ls -w "$window" -q); do
+        pid=$(rex block call -b "$block" process '{}' 2>/dev/null |
+            jq -er '.foreground | select(.name == "nvim") | .pid') || continue
+
+        # On macOS the terminal UI may connect to a separate Neovim server.
+        socket=$(lsof -a -c nvim -U -nP | awk -v pid="$pid" '
+            $2 == pid && $NF ~ /^->/ { peer[substr($NF, 3)] = 1 }
+            $NF ~ /^\// { sockets[$6] = $NF; if ($2 == pid) direct = $NF }
+            END {
+                if (direct) print direct
+                else for (id in peer) if (id in sockets) { print sockets[id]; break }
+            }')
+        [[ -S $socket ]] || continue
+        timeout 2 nvim --server "$socket" --remote-expr \
+            "getcwd(-1) ==# '${project//\'/\'\'}' && exists(':AgentNoteReload') ? execute('AgentNoteReload') : ''" || continue
+    done
+}
+
 cmd=''
 case ${1-} in
+    reload) if (( $# == 1 )); then reload_notes; exit 0; fi ;;
     list)   (( $# == 1 )) && cmd=AgentNoteList ;;
     delete) (( $# == 2 )) && cmd="AgentNoteDelete $2" ;;
     *)      (( $# == 2 )) && cmd="AgentNote $1 $2" ;;
 esac
 
 if [[ -z $cmd ]]; then
-    print -u2 'Usage: agent-note list | delete <id> | path:line[-end] "note"'
+    print -u2 'Usage: agent-note list | reload | delete <id> | path:line[-end] "note"'
     exit 1
 fi
 

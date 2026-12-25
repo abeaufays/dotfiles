@@ -131,5 +131,6 @@ return {
         vim.api.nvim_create_user_command('AgentNote', add_agent_note, { nargs = '+' })
         vim.api.nvim_create_user_command('AgentNoteList', list_agent_notes, {})
         vim.api.nvim_create_user_command('AgentNoteDelete', delete_agent_note, { nargs = 1 })
+        vim.api.nvim_create_user_command('AgentNoteReload', reload_agent_notes, {})
     end,
 }
