@@ -90,11 +90,21 @@ return {
                         item.title = (item.note or ''):gsub('\\n', '\n'):match '^[^\n]*'
                         item.title_key = vim.fn.tolower(item.title)
                     end,
-                    format = function(item)
+                    format = function(item, picker)
+                        local align = Snacks.picker.util.align
+                        local width = vim.api.nvim_win_get_width(picker.list.win.win)
+                        local number, title = item.title:match '^(%d%d?)%s+(.+)$'
+                        local icon, color = Snacks.util.icon(item.filename, 'file')
                         local lines = require('haunt.picker.utils').line_label(item.line, item.end_line)
+                        local file_width = math.min(22, math.floor(width / 4))
+                        -- Reserve space for the picker cursor, number, icon and line range.
+                        local title_width = math.max(1, width - file_width - 22)
                         return {
-                            { item.title },
-                            { '  ' .. item.filename .. ':' .. lines, 'SnacksPickerComment' },
+                            { align(number, 3), 'Number' },
+                            { align(title or item.title, title_width, { truncate = true }) },
+                            { '  ' .. vim.trim(icon) .. ' ', color },
+                            { align(item.filename, file_width, { truncate = true }), 'SnacksPickerComment' },
+                            { align(lines, 10, { align = 'right' }), 'SnacksPickerComment' },
                         }
                     end,
                 }
