@@ -61,14 +61,49 @@ return {
             return a.title_key < b.title_key
         end
 
-        -- move
-        map('n', prefix .. 'p', function()
-            haunt.prev()
-        end, { desc = '[P]revious bookmark' })
+        local last_id
+        local function jump_to_note(note)
+            require('haunt.picker.utils').jump_to_bookmark(note)
+            last_id = note.id
+        end
 
-        map('n', prefix .. 'n', function()
-            haunt.next()
-        end, { desc = '[N]ext bookmark' })
+        local function move_note(opts)
+            local notes = haunt.get_bookmarks()
+            if #notes == 0 then
+                return vim.notify('No agent notes', vim.log.levels.INFO)
+            end
+            for i, note in ipairs(notes) do
+                note.idx = i
+                set_title(note)
+            end
+            table.sort(notes, by_title)
+
+            local index = opts.forward and 0 or 1
+            for i, note in ipairs(notes) do
+                if note.id == last_id then
+                    index = i
+                    break
+                end
+            end
+            local step = opts.forward and 1 or -1
+            jump_to_note(notes[(index - 1 + step) % #notes + 1])
+        end
+
+        local function start_move(forward)
+            local note = current_note()
+            if note then
+                last_id = note.id
+            end
+            move_note { forward = forward }
+        end
+
+        map('n', ']n', function()
+            start_move(true)
+        end, { desc = 'Next agent note' })
+
+        map('n', '[n', function()
+            start_move(false)
+        end, { desc = 'Previous agent note' })
 
         -- yank note
         local function yank_bookmark()
@@ -103,6 +138,12 @@ return {
                     matcher = { sort_empty = true },
                     sort = by_title,
                     transform = set_title,
+                    confirm = function(picker, item)
+                        if item then
+                            picker:close()
+                            jump_to_note(item)
+                        end
+                    end,
                     format = function(item, picker)
                         local align = Snacks.picker.util.align
                         local width = vim.api.nvim_win_get_width(picker.list.win.win)
