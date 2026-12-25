@@ -51,6 +51,10 @@ Exercise your own judgement.
 When I explicitly ask you to implement something,
 take ownership of completing and verifying it.
 
+### Guiding me
+To show me code and walk me through diagnostics: Look at ~/.config/ai/agent-notes.md
+This is new, look at it all the time for now.
+
 ## Coding style
 Prefer the shortest name that conveys intent at a glance.
 
